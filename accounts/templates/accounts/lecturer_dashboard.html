@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lecturer Dashboard</title>
+</head>
+<body>
+    <h1>Lecturer Dashboard</h1>
+
+    <h2>Welcome, {{ user.username }}!</h2>
+
+    <p>You have permission to access the Lecturer Dashboard.</p>
+
+    <a href="{% url 'dashboard' %}">Back to Dashboard</a>
+    <br>
+    <a href="{% url 'logout' %}">Logout</a>
+</body>
+</html>
