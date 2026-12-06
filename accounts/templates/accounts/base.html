@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Internship System{% endblock %} | Smart Internship System</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f4f6fb; color: #263248; }
+        a { color: #2454a6; }
+        .navbar { background: #172b4d; color: #fff; padding: 16px 6%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .navbar a { color: #fff; text-decoration: none; margin-left: 18px; }
+        .navbar a:hover { text-decoration: underline; }
+        .navbar .brand { font-weight: bold; font-size: 18px; margin-left: 0; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .role-Admin { background: #fde2e1; color: #a61b1b; }
+        .role-Lecturer { background: #fff1d6; color: #8a5a00; }
+        .role-Student { background: #e5edff; color: #2454a6; }
+        .role-NotAssigned { background: #eceff3; color: #5c6779; }
+        .status-Pending { background: #fff1d6; color: #8a5a00; }
+        .status-Approved { background: #ddf5e5; color: #1d6b38; }
+        .status-Rejected { background: #fde2e1; color: #a61b1b; }
+        .container { max-width: 1040px; margin: 32px auto; padding: 0 20px; }
+        .narrow { max-width: 520px; }
+        .card { background: #fff; padding: 28px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,.06); margin-bottom: 24px; }
+        h1 { margin-top: 0; color: #172b4d; }
+        h2 { color: #172b4d; margin-top: 0; font-size: 20px; }
+        .muted { color: #778399; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 4px 20px rgba(0,0,0,.05); }
+        .stat .num { font-size: 30px; font-weight: bold; color: #172b4d; }
+        .stat .lbl { color: #778399; font-size: 13px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e8ecf2; vertical-align: top; font-size: 14px; }
+        th { color: #778399; font-weight: 600; font-size: 12px; text-transform: uppercase; }
+        .btn { display: inline-block; padding: 10px 18px; border-radius: 7px; border: 0; background: #2454a6; color: #fff; text-decoration: none; cursor: pointer; font-size: 14px; }
+        .btn-green { background: #1d8a4a; } .btn-red { background: #c0392b; } .btn-grey { background: #5c6779; }
+        .btn-sm { padding: 6px 12px; font-size: 13px; }
+        form p { margin: 0 0 14px; }
+        form label { display: block; font-size: 13px; color: #5c6779; margin-bottom: 5px; }
+        input[type=text], input[type=password], input[type=email], textarea, select { width: 100%; padding: 10px; border: 1px solid #cfd6e2; border-radius: 7px; font-size: 14px; font-family: inherit; }
+        .helptext, form ul:not(.errorlist) { font-size: 12px; color: #8a94a6; }
+        .errorlist { color: #c0392b; font-size: 13px; padding-left: 18px; }
+        .msg { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
+        .msg.success { background: #ddf5e5; color: #1d6b38; }
+        .msg.error { background: #fde2e1; color: #a61b1b; }
+        .msg.info { background: #e5edff; color: #2454a6; }
+        .inline-form { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .inline-form input[type=text] { width: 160px; padding: 6px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a class="brand" href="{% url 'dashboard' %}">Smart Internship System</a>
+        <div>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="{% url 'profile' %}">Profile</a>
+                {% if role == 'Student' %}<a href="{% url 'my_requests' %}">My Requests</a>{% endif %}
+                {% if role == 'Lecturer' or user.is_superuser %}<a href="{% url 'lecturer_dashboard' %}">Review Queue</a>{% endif %}
+                {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+                <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+    <div class="container {% block container_class %}{% endblock %}">
+        {% for message in messages %}
+            <div class="msg {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{% extends 'accounts/base.html' %}
+{% block title %}New Internship Request{% endblock %}
+{% block container_class %}narrow{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>New Internship Request</h1>
+    <p class="muted">Submit the company and position you would like to intern at. A lecturer will review it.</p>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Submit Request</button>
+        <a href="{% url 'my_requests' %}" class="btn btn-grey">Cancel</a>
+    </form>
+</div>
+{% endblock %}

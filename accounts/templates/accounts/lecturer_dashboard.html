@@ -1,17 +1,12 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Lecturer Dashboard</title>
-</head>
-<body>
+{% extends 'accounts/base.html' %}
+{% block title %}Lecturer Dashboard{% endblock %}
+{% block content %}
+<div class="card">
     <h1>Lecturer Dashboard</h1>
-
-    <h2>Welcome, {{ user.username }}!</h2>
-
-    <p>You have permission to access the Lecturer Dashboard.</p>
-
-    <a href="{% url 'dashboard' %}">Back to Dashboard</a>
-    <br>
-    <a href="{% url 'logout' %}">Logout</a>
-</body>
-</html>
+    <p class="muted">Welcome, {{ user.username }}. Review and approve or reject student internship requests{% if user.faculty %} from the <strong>{{ user.faculty }}</strong> faculty{% endif %}.</p>
+</div>
+<div class="card">
+    <h2>📝 Review Queue</h2>
+    {% include 'accounts/_review_table.html' with queue=review_queue %}
+</div>
+{% endblock %}

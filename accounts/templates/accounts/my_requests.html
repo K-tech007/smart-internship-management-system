@@ -1,0 +1,9 @@
+{% extends 'accounts/base.html' %}
+{% block title %}My Requests{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>My Internship Requests</h1>
+    <p><a class="btn" href="{% url 'request_create' %}">+ New Internship Request</a></p>
+    {% include 'accounts/_my_requests_table.html' %}
+</div>
+{% endblock %}
