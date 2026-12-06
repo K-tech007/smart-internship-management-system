@@ -1,0 +1,15 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Register{% endblock %}
+{% block container_class %}narrow{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Create an Account</h1>
+    <p class="muted">Register as a student to submit internship requests.</p>
+    <form method="POST" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Register</button>
+    </form>
+    <p class="muted">Already registered? <a href="{% url 'login' %}">Log in</a>.</p>
+</div>
+{% endblock %}

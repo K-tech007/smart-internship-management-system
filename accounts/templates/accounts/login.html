@@ -1,23 +1,15 @@
-
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Login - Internship System</title>
-</head>
-<body>
-    <h1>Smart Internship Management System</h1>
-    <h2>Login</h2>
-
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
-
+{% extends 'accounts/base.html' %}
+{% block title %}Login{% endblock %}
+{% block container_class %}narrow{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Login</h1>
+    <p class="muted">Sign in to the Smart Internship Management System.</p>
     <form method="POST">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Login</button>
+        <button type="submit" class="btn">Login</button>
     </form>
-</body>
-</html>
+    <p class="muted">No account yet? <a href="{% url 'register' %}">Register here</a>.</p>
+</div>
+{% endblock %}

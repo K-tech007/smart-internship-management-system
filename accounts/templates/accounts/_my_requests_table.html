@@ -1,0 +1,16 @@
+{% if requests %}
+<table>
+    <tr><th>Company</th><th>Position</th><th>Status</th><th>Lecturer comment</th><th>Submitted</th></tr>
+    {% for r in requests %}
+    <tr>
+        <td><strong>{{ r.company_name }}</strong></td>
+        <td>{{ r.position }}</td>
+        <td><span class="badge status-{{ r.status }}">{{ r.status }}</span></td>
+        <td>{{ r.review_comment|default:"-" }}{% if r.reviewed_by %}<br><span class="muted">by {{ r.reviewed_by.username }}</span>{% endif %}</td>
+        <td>{{ r.created_at|date:"M d, Y" }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="muted">You have not submitted any internship requests yet.</p>
+{% endif %}

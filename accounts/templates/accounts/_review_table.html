@@ -1,0 +1,24 @@
+{% if queue %}
+<table>
+    <tr><th>Student</th><th>Faculty</th><th>Company / Position</th><th>Submitted</th><th>Decision</th></tr>
+    {% for r in queue %}
+    <tr>
+        <td>{{ r.student.get_full_name|default:r.student.username }}<br><span class="muted">{{ r.student.student_id|default:"" }}</span></td>
+        <td>{{ r.student.faculty|default:"-" }}</td>
+        <td><strong>{{ r.company_name }}</strong><br>{{ r.position }}{% if r.description %}<br><span class="muted">{{ r.description|truncatechars:80 }}</span>{% endif %}</td>
+        <td>{{ r.created_at|date:"M d, Y" }}</td>
+        <td>
+            <form method="POST" action="{% url 'request_review' r.pk %}" class="inline-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <input type="text" name="review_comment" placeholder="Comment (optional)">
+                <button class="btn btn-sm btn-green" name="decision" value="Approved">Approve</button>
+                <button class="btn btn-sm btn-red" name="decision" value="Rejected">Reject</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p class="muted">No pending requests to review. 🎉</p>
+{% endif %}

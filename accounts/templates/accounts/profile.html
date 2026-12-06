@@ -1,0 +1,18 @@
+{% extends 'accounts/base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block container_class %}narrow{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>My Profile</h1>
+    <p class="muted">Your personal and academic information.</p>
+    <table>
+        <tr><th>Username</th><td><strong>{{ profile_user.username }}</strong></td></tr>
+        <tr><th>Full name</th><td>{{ profile_user.get_full_name|default:"Not provided" }}</td></tr>
+        <tr><th>Email</th><td>{{ profile_user.email|default:"Not provided" }}</td></tr>
+        <tr><th>Student ID</th><td>{{ profile_user.student_id|default:"Not provided" }}</td></tr>
+        <tr><th>Faculty</th><td>{{ profile_user.faculty|default:"Not provided" }}</td></tr>
+        <tr><th>Assigned role</th><td><span class="badge role-{{ role|cut:' ' }}">{{ role }}</span></td></tr>
+    </table>
+    <p style="margin-top:22px"><a href="{% url 'dashboard' %}" class="btn">Back to Dashboard</a></p>
+</div>
+{% endblock %}

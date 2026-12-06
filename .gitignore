@@ -5,3 +5,4 @@ env/
 .env
 db.sqlite3
 .vscode/
+.claude/

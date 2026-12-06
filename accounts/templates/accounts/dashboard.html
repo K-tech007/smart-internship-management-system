@@ -1,16 +1,92 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Hello, {{ user.get_full_name|default:user.username }}!</h1>
+    <p class="muted">You are logged in as <span class="badge role-{{ role|cut:' ' }}">{{ role }}</span></p>
+</div>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Dashboard - Internship System</title>
-</head>
-<body>
-    <h1>Welcome to Smart Internship Management System</h1>
+{% if role == 'Student' %}
+    {# ---------- Challenge C: Student widget - My Requests ---------- #}
+    <div class="grid">
+        <div class="stat"><div class="num">{{ my_requests|length }}</div><div class="lbl">Total requests</div></div>
+        <div class="stat"><div class="num">{{ count_pending }}</div><div class="lbl">Pending</div></div>
+        <div class="stat"><div class="num">{{ count_approved }}</div><div class="lbl">Approved</div></div>
+        <div class="stat"><div class="num">{{ count_rejected }}</div><div class="lbl">Rejected</div></div>
+    </div>
+    <div class="card">
+        <h2>📄 My Requests</h2>
+        <p><a class="btn" href="{% url 'request_create' %}">+ New Internship Request</a></p>
+        {% include 'accounts/_my_requests_table.html' with requests=my_requests %}
+    </div>
 
-    <h2>Hello, {{ user.username }}!</h2>
+{% elif role == 'Lecturer' %}
+    {# ---------- Challenge C: Lecturer widget - Review Queue ---------- #}
+    <div class="grid">
+        <div class="stat"><div class="num">{{ review_queue|length }}</div><div class="lbl">Waiting for review</div></div>
+        <div class="stat"><div class="num">{{ recently_reviewed|length }}</div><div class="lbl">Recently reviewed by you</div></div>
+        <div class="stat"><div class="num">{{ user.faculty|default:"All" }}</div><div class="lbl">Faculty scope</div></div>
+    </div>
+    <div class="card">
+        <h2>📝 Review Queue</h2>
+        {% include 'accounts/_review_table.html' with queue=review_queue %}
+    </div>
+    {% if recently_reviewed %}
+    <div class="card">
+        <h2>Recently Reviewed</h2>
+        <table>
+            <tr><th>Student</th><th>Company / Position</th><th>Status</th><th>Comment</th></tr>
+            {% for r in recently_reviewed %}
+            <tr><td>{{ r.student.username }}</td><td>{{ r.company_name }} — {{ r.position }}</td>
+                <td><span class="badge status-{{ r.status }}">{{ r.status }}</span></td><td>{{ r.review_comment|default:"-" }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
 
-    <p>You are successfully logged in.</p>
+{% elif role == 'Admin' %}
+    {# ---------- Challenge C: Admin widget - User Controls ---------- #}
+    <div class="grid">
+        <div class="stat"><div class="num">{{ total_users }}</div><div class="lbl">Users</div></div>
+        <div class="stat"><div class="num">{{ total_students }}</div><div class="lbl">Students</div></div>
+        <div class="stat"><div class="num">{{ total_lecturers }}</div><div class="lbl">Lecturers</div></div>
+        <div class="stat"><div class="num">{{ total_requests }}</div><div class="lbl">Internship requests</div></div>
+        <div class="stat"><div class="num">{{ pending_requests }}</div><div class="lbl">Pending requests</div></div>
+    </div>
+    <div class="card">
+        <h2>⚙️ User Controls</h2>
+        <p>
+            <a class="btn" href="{% url 'admin:accounts_customuser_changelist' %}">Manage Users</a>
+            <a class="btn btn-grey" href="{% url 'admin:auth_group_changelist' %}">Manage Roles / Groups</a>
+            <a class="btn btn-grey" href="{% url 'admin:accounts_internshiprequest_changelist' %}">Manage All Requests</a>
+        </p>
+        <h3>Newest users</h3>
+        <table>
+            <tr><th>Username</th><th>Email</th><th>Faculty</th><th>Roles</th><th>Joined</th></tr>
+            {% for u in recent_users %}
+            <tr><td>{{ u.username }}</td><td>{{ u.email|default:"-" }}</td><td>{{ u.faculty|default:"-" }}</td>
+                <td>{% for g in u.groups.all %}<span class="badge role-{{ g.name }}">{{ g.name }}</span> {% empty %}{% if u.is_superuser %}<span class="badge role-Admin">Superuser</span>{% else %}-{% endif %}{% endfor %}</td>
+                <td>{{ u.date_joined|date:"M d, Y" }}</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+    <div class="card">
+        <h2>All Internship Requests (latest 10)</h2>
+        {% if all_requests %}
+        <table>
+            <tr><th>Student</th><th>Company / Position</th><th>Status</th><th>Reviewed by</th></tr>
+            {% for r in all_requests %}
+            <tr><td>{{ r.student.username }}</td><td>{{ r.company_name }} — {{ r.position }}</td>
+                <td><span class="badge status-{{ r.status }}">{{ r.status }}</span></td><td>{{ r.reviewed_by.username|default:"-" }}</td></tr>
+            {% endfor %}
+        </table>
+        {% else %}<p class="muted">No requests yet.</p>{% endif %}
+    </div>
 
-    <a href="{% url 'logout' %}">Logout</a>
-</body>
-</html>
+{% else %}
+    <div class="card">
+        <h2>No role assigned yet</h2>
+        <p class="muted">Ask an administrator to add you to the Student, Lecturer or Admin group.</p>
+    </div>
+{% endif %}
+{% endblock %}
