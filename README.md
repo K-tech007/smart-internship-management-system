@@ -4,6 +4,8 @@ A Django-based Smart Internship Management System with a Custom User Model, sess
 
 DTI412 Special Topic in Application Development – Lab 05 (Parts 1–7 + Challenges A–D).
 
+**Team:** Sai Thet Htut Lin (240702404075) · Swe Yee Hnin (240702403972) · Aung Min Khant (240702403942)
+
 📄 **Challenge documentation and screenshots:** [docs/CHALLENGES.md](docs/CHALLENGES.md)
 
 ## Features

@@ -2,7 +2,13 @@
 
 **Course:** DTI412 Special Topic in Application Development
 **Project:** Smart Internship Management System (Django 6.1, Custom User Model, RBAC, python-dotenv)
-**Team members:** _add names / student IDs here (2–3 per team)_
+**Team members:**
+
+| Name | Student ID |
+|---|---|
+| Sai Thet Htut Lin | 240702404075 |
+| Swe Yee Hnin | 240702403972 |
+| Aung Min Khant | 240702403942 |
 
 This document explains what was built for each challenge, which files were changed, how to test it, and the proof screenshots (all in [`docs/screenshots/`](screenshots/)). Each screenshot has a dark strip at the top that shows the exact URL and the time it was taken.
 
