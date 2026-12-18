@@ -253,9 +253,9 @@ Every request has a Postman test script that checks the status code. All 9 pass 
 |---|---|---|---|
 | 1 | GitHub repository URL with clean Lab 06 commits | ✅ | https://github.com/K-tech007/smart-internship-management-system (branch `lab06`) |
 | 2 | Screenshot #1: DRF Browsable API at `/api/v1/internships/` | ✅ | [`screenshots/lab06/01_browsable_api.png`](screenshots/lab06/01_browsable_api.png) |
-| 3 | Screenshot #2: Postman `GET /api/v1/internships/` → **200 OK** + JSON | ☐ take in Postman | `screenshots/lab06/02_postman_get_200.png` |
-| 4 | Screenshot #3: Postman `POST /api/v1/internships/` → **201 Created** | ☐ take in Postman | `screenshots/lab06/03_postman_post_201.png` |
-| 5 | Screenshot #4: Postman `DELETE /api/v1/internships/<id>/` → **204 No Content** | ☐ take in Postman | `screenshots/lab06/04_postman_delete_204.png` |
+| 3 | Screenshot #2: Postman `GET /api/v1/internships/` → **200 OK** + JSON | ✅ | [`screenshots/lab06/02_postman_get_200.jpg`](screenshots/lab06/02_postman_get_200.jpg) |
+| 4 | Screenshot #3: Postman `POST /api/v1/internships/` → **201 Created** | ✅ | [`screenshots/lab06/03_postman_post_201.jpg`](screenshots/lab06/03_postman_post_201.jpg) |
+| 5 | Screenshot #4: Postman `DELETE /api/v1/internships/7/` → **204 No Content** | ✅ | [`screenshots/lab06/04_postman_delete_204.jpg`](screenshots/lab06/04_postman_delete_204.jpg) |
 | + | Postman collection export | ✅ | [`postman/Lab06_Internship_API.postman_collection.json`](postman/Lab06_Internship_API.postman_collection.json) |
 | + | Automated API tests | ✅ | 26/26 pass – [`lab06-test-results.txt`](lab06-test-results.txt) |
 
@@ -270,7 +270,7 @@ Every request has a Postman test script that checks the status code. All 9 pass 
 - [x] Routes in `accounts/urls.py`, with `api-auth/` in `config/urls.py`
 - [x] CRUD tested: 200, 201, 200, 200, 204, plus 400 and 404
 - [x] Lab 05 features and tests still work
-- [ ] Postman screenshots #2–#4 added to `docs/screenshots/lab06/`
+- [x] Postman screenshots #2–#4 added to `docs/screenshots/lab06/`
 - [ ] `lab06` branch pushed to GitHub and merged into `main`
 
 ### Screenshot #1 – DRF Browsable API
@@ -279,17 +279,17 @@ Every request has a Postman test script that checks the status code. All 9 pass 
 
 ### Screenshot #2 – Postman GET → 200 OK
 
-![Postman GET 200](screenshots/lab06/02_postman_get_200.png)
+![Postman GET 200](screenshots/lab06/02_postman_get_200.jpg)
 
 ### Screenshot #3 – Postman POST → 201 Created
 
-![Postman POST 201](screenshots/lab06/03_postman_post_201.png)
+![Postman POST 201](screenshots/lab06/03_postman_post_201.jpg)
 
 ### Screenshot #4 – Postman DELETE → 204 No Content
 
-![Postman DELETE 204](screenshots/lab06/04_postman_delete_204.png)
+![Postman DELETE 204](screenshots/lab06/04_postman_delete_204.jpg)
 
-**How to take #2–#4:** Run requests 1, 2 and 6 of the imported collection. Make sure each screenshot shows the method and URL bar, the **status code** in the top right of the response pane (e.g. `201 Created`), and the response body. Save the images with the file names above in `docs/screenshots/lab06/`.
+Screenshots #2–#4 were taken in Postman with Basic Auth as `student1`. The POST created request **id 7**, and the DELETE removed that same request (`/api/v1/internships/7/`).
 
 ---
 
