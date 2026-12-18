@@ -3,13 +3,31 @@
 Serialization:   InternshipRequest instance  -> JSON (GET responses)
 Deserialization: JSON request payload         -> validated data -> model (POST/PUT/PATCH)
 """
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from .models import InternshipRequest
+from .roles import get_role
+
+
+# Challenge A: nested student output
+class StudentSummarySerializer(serializers.ModelSerializer):
+    """Small read-only view of the user who owns a request."""
+    role = serializers.SerializerMethodField()
+
+    class Meta:
+        model = get_user_model()
+        fields = ['id', 'username', 'email', 'role']
+        read_only_fields = fields
+
+    def get_role(self, obj):
+        return get_role(obj)
 
 
 class InternshipRequestSerializer(serializers.ModelSerializer):
-    student_username = serializers.ReadOnlyField(source='student.username')
+    # Challenge A: render the student as a nested object instead of a raw id.
+    # read_only=True: the student is always the logged-in user (perform_create).
+    student = StudentSummarySerializer(read_only=True)
     reviewed_by_username = serializers.ReadOnlyField(
         source='reviewed_by.username', default=None)
 
@@ -18,7 +36,6 @@ class InternshipRequestSerializer(serializers.ModelSerializer):
         fields = [
             'id',
             'student',
-            'student_username',
             'company_name',
             'position',
             'description',
@@ -31,11 +48,9 @@ class InternshipRequestSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
         ]
-        # The student is taken from the logged-in user (perform_create), and
-        # status / review fields are only changed by lecturers in the web UI.
+        # Status and review fields are only changed by lecturers in the web UI.
         read_only_fields = [
             'id',
-            'student',
             'status',
             'reviewed_by',
             'review_comment',
@@ -49,10 +64,12 @@ class InternshipRequestSerializer(serializers.ModelSerializer):
             'end_date': {'required': True, 'allow_null': False},
         }
 
+    # Challenge C: start_date must be strictly earlier than end_date.
     def validate(self, attrs):
+        # On PATCH only one date may be sent, so fall back to the saved value.
         start = attrs.get('start_date', getattr(self.instance, 'start_date', None))
         end = attrs.get('end_date', getattr(self.instance, 'end_date', None))
-        if start and end and end < start:
+        if start and end and start >= end:
             raise serializers.ValidationError(
-                {'end_date': 'End date must be on or after the start date.'})
+                {'end_date': 'start_date must be strictly earlier than end_date.'})
         return attrs

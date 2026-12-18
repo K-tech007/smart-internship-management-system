@@ -1,5 +1,5 @@
 Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
-Found 26 test(s).
+Found 37 test(s).
 Operations to perform:
   Synchronize unmigrated apps: messages, rest_framework, staticfiles
   Apply all migrations: accounts, admin, auth, contenttypes, sessions
@@ -53,9 +53,20 @@ test_post_end_before_start_returns_400 (accounts.tests.Lab06APITests.test_post_e
 test_post_ignores_read_only_status (accounts.tests.Lab06APITests.test_post_ignores_read_only_status) ... ok
 test_post_invalid_returns_400 (accounts.tests.Lab06APITests.test_post_invalid_returns_400) ... ok
 test_student_cannot_see_other_students_request (accounts.tests.Lab06APITests.test_student_cannot_see_other_students_request) ... ok
+test_end_before_start_rejected (accounts.tests.Lab06ChallengeTests.test_end_before_start_rejected) ... ok
+test_filter_by_status_uppercase (accounts.tests.Lab06ChallengeTests.test_filter_by_status_uppercase) ... ok
+test_filter_is_case_insensitive (accounts.tests.Lab06ChallengeTests.test_filter_is_case_insensitive) ... ok
+test_filter_keeps_role_rules (accounts.tests.Lab06ChallengeTests.test_filter_keeps_role_rules) ... ok
+test_invalid_status_returns_400 (accounts.tests.Lab06ChallengeTests.test_invalid_status_returns_400) ... ok
+test_no_filter_returns_all (accounts.tests.Lab06ChallengeTests.test_no_filter_returns_all) ... ok
+test_patch_one_date_checked_against_saved_value (accounts.tests.Lab06ChallengeTests.test_patch_one_date_checked_against_saved_value) ... ok
+test_same_start_and_end_date_rejected (accounts.tests.Lab06ChallengeTests.test_same_start_and_end_date_rejected) ... ok
+test_student_in_payload_is_ignored (accounts.tests.Lab06ChallengeTests.test_student_in_payload_is_ignored) ... ok
+test_student_is_nested_object (accounts.tests.Lab06ChallengeTests.test_student_is_nested_object) ... ok
+test_valid_dates_accepted (accounts.tests.Lab06ChallengeTests.test_valid_dates_accepted) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 73.818s
+Ran 37 tests in 97.197s
 
 OK
 Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

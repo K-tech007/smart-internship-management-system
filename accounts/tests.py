@@ -174,7 +174,7 @@ class Lab06APITests(BaseSetup):
         r = self.api.post(LIST_URL, PAYLOAD, format='json')
         self.assertEqual(r.status_code, status.HTTP_201_CREATED)
         body = r.json()
-        self.assertEqual(body['student_username'], 'stu')
+        self.assertEqual(body['student']['username'], 'stu')
         self.assertEqual(body['status'], 'Pending')
 
     def test_post_ignores_read_only_status(self):
@@ -254,3 +254,87 @@ class Lab06APITests(BaseSetup):
         self.assertEqual(len(r.json()), 1)
         r = self.api.post(APIVIEW_URL, {}, format='json')
         self.assertEqual(r.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+# ---------------------------------------------------------------------------
+# Lab 06: Advanced Challenges A-C
+# ---------------------------------------------------------------------------
+class Lab06ChallengeTests(BaseSetup):
+    def setUp(self):
+        super().setUp()
+        self.api = APIClient()
+        self.student.email = 'stu@example.com'
+        self.student.save()
+        for status_value in ('Pending', 'Approved', 'Rejected'):
+            InternshipRequest.objects.create(
+                student=self.student, company_name=f'Co {status_value}',
+                position='Intern', status=status_value)
+        self.api.force_authenticate(self.student)
+
+    # Challenge A: nested serializer output
+    def test_student_is_nested_object(self):
+        item = self.api.get(LIST_URL).json()[0]
+        self.assertEqual(item['student'], {
+            'id': self.student.id,
+            'username': 'stu',
+            'email': 'stu@example.com',
+            'role': 'Student',
+        })
+
+    def test_student_in_payload_is_ignored(self):
+        r = self.api.post(LIST_URL, {**PAYLOAD, 'student': self.admin.id},
+                          format='json')
+        self.assertEqual(r.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(r.json()['student']['username'], 'stu')
+
+    # Challenge B: query parameter filtering
+    def test_filter_by_status_uppercase(self):
+        r = self.api.get(LIST_URL, {'status': 'APPROVED'})
+        self.assertEqual(r.status_code, status.HTTP_200_OK)
+        self.assertEqual([i['status'] for i in r.json()], ['Approved'])
+
+    def test_filter_is_case_insensitive(self):
+        for value in ('pending', 'Pending', 'PENDING'):
+            r = self.api.get(LIST_URL, {'status': value})
+            self.assertEqual([i['status'] for i in r.json()], ['Pending'])
+
+    def test_no_filter_returns_all(self):
+        self.assertEqual(len(self.api.get(LIST_URL).json()), 3)
+
+    def test_invalid_status_returns_400(self):
+        r = self.api.get(LIST_URL, {'status': 'DONE'})
+        self.assertEqual(r.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('status', r.json())
+
+    def test_filter_keeps_role_rules(self):
+        other = CustomUser.objects.create_user('stu2', password='Pass12345!')
+        other.groups.add(self.g_student)
+        InternshipRequest.objects.create(
+            student=other, company_name='X', position='Y', status='Approved')
+        r = self.api.get(LIST_URL, {'status': 'APPROVED'})
+        self.assertEqual(len(r.json()), 1)
+
+    # Challenge C: start_date strictly earlier than end_date
+    def test_same_start_and_end_date_rejected(self):
+        r = self.api.post(LIST_URL, {**PAYLOAD, 'end_date': PAYLOAD['start_date']},
+                          format='json')
+        self.assertEqual(r.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('end_date', r.json())
+
+    def test_end_before_start_rejected(self):
+        r = self.api.post(LIST_URL, {**PAYLOAD, 'start_date': '2027-06-01'},
+                          format='json')
+        self.assertEqual(r.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_valid_dates_accepted(self):
+        r = self.api.post(LIST_URL, PAYLOAD, format='json')
+        self.assertEqual(r.status_code, status.HTTP_201_CREATED)
+
+    def test_patch_one_date_checked_against_saved_value(self):
+        pk = self.api.post(LIST_URL, PAYLOAD, format='json').json()['id']
+        r = self.api.patch(f'{LIST_URL}{pk}/', {'end_date': '2027-01-01'},
+                           format='json')
+        self.assertEqual(r.status_code, status.HTTP_400_BAD_REQUEST)
+        r = self.api.patch(f'{LIST_URL}{pk}/', {'end_date': '2027-08-01'},
+                           format='json')
+        self.assertEqual(r.status_code, status.HTTP_200_OK)
