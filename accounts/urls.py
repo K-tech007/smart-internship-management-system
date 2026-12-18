@@ -1,6 +1,8 @@
 from django.urls import path
 
 from . import views
+from .views_api import InternshipRequestDetailView, InternshipRequestListCreateView
+from .views_apiview import InternshipRequestListAPIView
 
 urlpatterns = [
     path('', views.dashboard, name='home'),
@@ -20,4 +22,14 @@ urlpatterns = [
     path('requests/new/', views.request_create, name='request_create'),
     path('requests/<int:pk>/review/', views.request_review,
          name='request_review'),
+
+    # Lab 06: REST API (Generic Views)
+    path('api/v1/internships/', InternshipRequestListCreateView.as_view(),
+         name='internship-list-create'),
+    path('api/v1/internships/<int:pk>/', InternshipRequestDetailView.as_view(),
+         name='internship-detail'),
+
+    # Lab 06 Part 3: the same list/create endpoint written with APIView
+    path('api/v1/apiview/internships/', InternshipRequestListAPIView.as_view(),
+         name='internship-apiview'),
 ]

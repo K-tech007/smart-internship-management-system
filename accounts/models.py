@@ -27,9 +27,11 @@ class InternshipRequest(models.Model):
         on_delete=models.CASCADE,
         related_name='internship_requests',
     )
-    company_name = models.CharField(max_length=150)
+    company_name = models.CharField(max_length=200)
     position = models.CharField(max_length=100)
     description = models.TextField(blank=True)
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
     status = models.CharField(
         max_length=10, choices=STATUS_CHOICES, default=STATUS_PENDING
     )

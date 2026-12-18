@@ -133,3 +133,124 @@ class ChallengeDRequestTests(BaseSetup):
         self.client.login(username='boss', password='Pass12345!')
         r = self.client.get('/admin/accounts/internshiprequest/')
         self.assertEqual(r.status_code, 200)
+
+
+# ---------------------------------------------------------------------------
+# Lab 06: REST API (DRF)
+# ---------------------------------------------------------------------------
+from rest_framework import status  # noqa: E402
+from rest_framework.test import APIClient  # noqa: E402
+
+LIST_URL = '/api/v1/internships/'
+APIVIEW_URL = '/api/v1/apiview/internships/'
+PAYLOAD = {
+    'company_name': 'Agoda',
+    'position': 'Backend Developer Intern',
+    'start_date': '2027-01-10',
+    'end_date': '2027-05-10',
+}
+
+
+class Lab06APITests(BaseSetup):
+    def setUp(self):
+        super().setUp()
+        self.api = APIClient()
+
+    def as_user(self, username):
+        self.api.force_authenticate(CustomUser.objects.get(username=username))
+
+    def test_anonymous_is_rejected(self):
+        r = self.api.get(LIST_URL)
+        self.assertIn(r.status_code, (401, 403))
+
+    def test_get_list_empty_returns_200(self):
+        self.as_user('stu')
+        r = self.api.get(LIST_URL)
+        self.assertEqual(r.status_code, status.HTTP_200_OK)
+        self.assertEqual(r.json(), [])
+
+    def test_post_creates_201_with_logged_in_student(self):
+        self.as_user('stu')
+        r = self.api.post(LIST_URL, PAYLOAD, format='json')
+        self.assertEqual(r.status_code, status.HTTP_201_CREATED)
+        body = r.json()
+        self.assertEqual(body['student_username'], 'stu')
+        self.assertEqual(body['status'], 'Pending')
+
+    def test_post_ignores_read_only_status(self):
+        self.as_user('stu')
+        r = self.api.post(LIST_URL, {**PAYLOAD, 'status': 'Approved'},
+                          format='json')
+        self.assertEqual(r.json()['status'], 'Pending')
+
+    def test_post_invalid_returns_400(self):
+        self.as_user('stu')
+        r = self.api.post(LIST_URL, {'company_name': 'X'}, format='json')
+        self.assertEqual(r.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('position', r.json())
+        self.assertIn('start_date', r.json())
+
+    def test_post_end_before_start_returns_400(self):
+        self.as_user('stu')
+        r = self.api.post(LIST_URL, {**PAYLOAD, 'end_date': '2026-01-01'},
+                          format='json')
+        self.assertEqual(r.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('end_date', r.json())
+
+    def test_full_crud_cycle(self):
+        self.as_user('stu')
+        pk = self.api.post(LIST_URL, PAYLOAD, format='json').json()['id']
+        url = f'{LIST_URL}{pk}/'
+
+        r = self.api.get(url)
+        self.assertEqual(r.status_code, status.HTTP_200_OK)
+        self.assertEqual(r.json()['company_name'], 'Agoda')
+
+        r = self.api.put(url, {**PAYLOAD, 'company_name': 'LINE Thailand',
+                               'position': 'Frontend Intern'}, format='json')
+        self.assertEqual(r.status_code, status.HTTP_200_OK)
+        self.assertEqual(r.json()['company_name'], 'LINE Thailand')
+
+        r = self.api.patch(url, {'position': 'Fullstack Intern'}, format='json')
+        self.assertEqual(r.status_code, status.HTTP_200_OK)
+        self.assertEqual(r.json()['position'], 'Fullstack Intern')
+
+        r = self.api.delete(url)
+        self.assertEqual(r.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(self.api.get(url).status_code,
+                         status.HTTP_404_NOT_FOUND)
+
+    def test_missing_item_returns_404(self):
+        self.as_user('stu')
+        self.assertEqual(self.api.get(f'{LIST_URL}9999/').status_code,
+                         status.HTTP_404_NOT_FOUND)
+
+    def test_student_cannot_see_other_students_request(self):
+        other = CustomUser.objects.create_user('stu2', password='Pass12345!')
+        other.groups.add(self.g_student)
+        req = InternshipRequest.objects.create(
+            student=other, company_name='A', position='B')
+        self.as_user('stu')
+        self.assertEqual(self.api.get(f'{LIST_URL}{req.pk}/').status_code,
+                         status.HTTP_404_NOT_FOUND)
+
+    def test_lecturer_cannot_post(self):
+        self.as_user('lec')
+        r = self.api.post(LIST_URL, PAYLOAD, format='json')
+        self.assertEqual(r.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_admin_sees_all(self):
+        InternshipRequest.objects.create(
+            student=self.student, company_name='A', position='B')
+        self.as_user('boss')
+        self.assertEqual(len(self.api.get(LIST_URL).json()), 1)
+
+    def test_apiview_get_and_post(self):
+        self.as_user('stu')
+        r = self.api.post(APIVIEW_URL, PAYLOAD, format='json')
+        self.assertEqual(r.status_code, status.HTTP_201_CREATED)
+        r = self.api.get(APIVIEW_URL)
+        self.assertEqual(r.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(r.json()), 1)
+        r = self.api.post(APIVIEW_URL, {}, format='json')
+        self.assertEqual(r.status_code, status.HTTP_400_BAD_REQUEST)
