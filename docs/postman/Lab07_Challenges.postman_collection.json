@@ -1,0 +1,487 @@
+{
+  "info": {
+    "name": "Lab 07 Advanced Challenges",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "A1 Create request + nested profile (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/requests/",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{student1}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{student1_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_name\": \"TechCorp\",\n  \"position\": \"Backend Intern\",\n  \"start_date\": \"2027-02-01\",\n  \"end_date\": \"2027-05-31\",\n  \"student_detail\": {\n    \"student_id\": \"STU-1001\",\n    \"gpa\": \"3.50\",\n    \"major\": \"Information Technology\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('request_id', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A2 PATCH nested profile (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/requests/{{request_id}}/",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{student1}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{student1_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_detail\": {\n    \"major\": \"Data Science\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A3 Bad dates (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/requests/",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{student1}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{student1_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_name\": \"TechCorp\",\n  \"position\": \"Backend Intern\",\n  \"start_date\": \"2027-02-01\",\n  \"end_date\": \"2027-01-01\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A4 Nested GPA too low (400)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/requests/{{request_id}}/",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{student1}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{student1_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_detail\": {\n    \"gpa\": \"1.50\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "C1 Another student reads (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/requests/{{request_id}}/",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{student2}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{student2_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "C2 Another student edits (403)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/requests/{{request_id}}/",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{student2}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{student2_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": \"Hacked\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "C3 Student approves own request (403)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/requests/{{request_id}}/approve/",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{student1}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{student1_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "C4 Staff approves (200)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/requests/{{request_id}}/approve/",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{staff}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{staff_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B1 Filter by status (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/requests/?status=APPROVED",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{student1}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{student1_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "B2 Search by company (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/requests/?search=TechCorp",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{student1}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{student1_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "C5 Owner deletes (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/requests/{{request_id}}/",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{student1}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{student1_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "student1",
+      "value": "student1"
+    },
+    {
+      "key": "student1_password",
+      "value": ""
+    },
+    {
+      "key": "student2",
+      "value": "student2"
+    },
+    {
+      "key": "student2_password",
+      "value": ""
+    },
+    {
+      "key": "staff",
+      "value": "staff1"
+    },
+    {
+      "key": "staff_password",
+      "value": ""
+    }
+  ]
+}

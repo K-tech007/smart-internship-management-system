@@ -133,8 +133,6 @@ class ChallengeDRequestTests(BaseSetup):
         self.client.login(username='boss', password='Pass12345!')
         r = self.client.get('/admin/accounts/internshiprequest/')
         self.assertEqual(r.status_code, 200)
-<<<<<<< HEAD
-=======
 
 
 # ---------------------------------------------------------------------------
@@ -340,4 +338,3 @@ class Lab06ChallengeTests(BaseSetup):
         r = self.api.patch(f'{LIST_URL}{pk}/', {'end_date': '2027-08-01'},
                            format='json')
         self.assertEqual(r.status_code, status.HTTP_200_OK)
->>>>>>> origin/main

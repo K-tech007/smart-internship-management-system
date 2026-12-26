@@ -40,9 +40,7 @@ class InternshipAPIPermission(BasePermission):
 
 def internship_queryset(user):
 
-    queryset = InternshipRequest.objects.select_related(
-        'student'
-    )
+    queryset = InternshipRequest.objects.select_related('student')
 
     role = get_role(user)
 
@@ -65,3 +63,26 @@ def internship_queryset(user):
         return queryset.filter(student=user)
 
     return queryset.none()
+
+
+class IsStudentOrReadOnly(BasePermission):
+
+    def has_permission(self, request, view):
+
+        if not request.user or not request.user.is_authenticated:
+            return False
+
+        if request.method in SAFE_METHODS:
+            return True
+
+        return get_role(request.user) == STUDENT
+
+    def has_object_permission(self, request, view, obj):
+
+        if request.method in SAFE_METHODS:
+            return True
+
+        return (
+            get_role(request.user) == STUDENT
+            and obj.student == request.user
+        )
